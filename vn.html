@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>VPN - Kashma Net</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a0033 0%, #2d1b4e 50%, #4b0082 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: #d4b8e8;
+        }
+        h1 {
+            margin-bottom: 20px;
+            background: linear-gradient(90deg, #7b4db3, #d4b8e8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .panel {
+            background: rgba(42, 42, 90, 0.8);
+            border: 1px solid #5a4fa0;
+            border-radius: 8px;
+            padding: 20px;
+            width: 300px;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #5a4fa0;
+            border-radius: 4px;
+            background: #2a2a5a;
+            color: #d4b8e8;
+            font-size: 14px;
+        }
+        input::placeholder { color: #7b6aa0; }
+        .btns {
+            display: flex;
+            gap: 10px;
+        }
+        button {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #5a4fa0;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .on {
+            background: linear-gradient(180deg, #2e7d32, #1b5e20);
+            color: #a5d6a7;
+        }
+        .off {
+            background: linear-gradient(180deg, #c62828, #b71c1c);
+            color: #ef9a9a;
+        }
+        .admin {
+            background: linear-gradient(180deg, #4b3f8a, #3d3270);
+            color: #d4b8e8;
+        }
+        #status {
+            text-align: center;
+            margin: 10px 0;
+            color: #7b6aa0;
+        }
+        .key-list {
+            display: none;
+            margin-top: 15px;
+        }
+        .key-list.show { display: block; }
+        .key-item {
+            padding: 8px;
+            margin-bottom: 5px;
+            background: rgba(75, 63, 138, 0.3);
+            border-radius: 4px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <h1>VPN Kashma Net</h1>
+    
+    <div class="panel" id="mainPanel">
+        <input type="text" id="keyInput" placeholder="Введите ключ">
+        <div id="status">VPN: Выключен</div>
+        <div class="btns">
+            <button class="on" onclick="toggleVPN(true)">Включить</button>
+            <button class="off" onclick="toggleVPN(false)">Выключить</button>
+        </div>
+        <div class="btns" style="margin-top:10px">
+            <button class="admin" onclick="showAdmin()">Админ</button>
+        </div>
+    </div>
+
+    <div class="panel" id="adminPanel" style="display:none;">
+        <input type="text" id="adminCode" placeholder="Код администратора">
+        <button class="admin" onclick="verifyAdmin()" style="width:100%">Войти</button>
+        <button onclick="backToMain()" style="width:100%;margin-top:10px;background:#4b3f8a;color:#d4b8e8;">Назад</button>
+    </div>
+
+    <div class="panel key-list" id="keyList">
+        <h3 style="margin-bottom:10px">Ключи на 7 дней</h3>
+        <div id="keys"></div>
+    </div>
+
+    <script>
+        function getDayOfYear() {
+            const now = new Date();
+            const start = new Date(now.getFullYear(), 0, 0);
+            return Math.floor((now - start) / (1000 * 60 * 60 * 24));
+        }
+
+        function transformKey(baseKey, day) {
+            const abc = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            const ops = ['+', '-', '*', '*', '+X', '/', '*', '*', '-3', '*', '+', '-'];
+            let res = '';
+            for (let i = 0; i < baseKey.length; i++) {
+                let c = baseKey[i].toUpperCase();
+                let idx = abc.indexOf(c);
+                if (idx === -1) { res += c; continue; }
+                let op = ops[i % ops.length];
+                let newIdx = idx;
+                let d = day % 2 === 0 ? 2 : 1;
+                if (op === '+') newIdx = (idx + d) % abc.length;
+                else if (op === '-') newIdx = (idx - d + abc.length) % abc.length;
+                else if (op === '*') newIdx = (idx * (d + 1)) % abc.length;
+                else if (op === '+X') newIdx = (idx + (day % 2 === 0 ? 11 : 9)) % abc.length;
+                else if (op === '/') newIdx = Math.floor(idx / 2) % abc.length;
+                else if (op === '-3') newIdx = (idx - 3 + abc.length) % abc.length;
+                res += abc[newIdx];
+            }
+            return res;
+        }
+
+        function getTodayKey() {
+            return transformKey('2C00K900X028', getDayOfYear());
+        }
+
+        function toggleVPN(on) {
+            const key = document.getElementById('keyInput').value.trim();
+            if (!key) { alert('Введите ключ!'); return; }
+            
+            if (key === '33AMHSAK81902KASHMA324302') {
+                showKeys();
+                return;
+            }
+            
+            if (key.toUpperCase() === getTodayKey()) {
+                document.getElementById('status').textContent = on ? 'VPN: Включён' : 'VPN: Выключен';
+                document.getElementById('status').style.color = on ? '#a5d6a7' : '#ef9a9a';
+            } else {
+                alert('Неверный ключ!');
+                document.getElementById('keyInput').value = '';
+            }
+        }
+
+        function showAdmin() {
+            document.getElementById('mainPanel').style.display = 'none';
+            document.getElementById('adminPanel').style.display = 'block';
+        }
+
+        function backToMain() {
+            document.getElementById('adminPanel').style.display = 'none';
+            document.getElementById('keyList').classList.remove('show');
+            document.getElementById('mainPanel').style.display = 'block';
+        }
+
+        function verifyAdmin() {
+            const code = document.getElementById('adminCode').value.trim();
+            if (code === '228007') {
+                showKeys();
+            } else {
+                alert('Неверный код!');
+            }
+        }
+
+        function showKeys() {
+            document.getElementById('adminPanel').style.display = 'none';
+            document.getElementById('keyList').classList.add('show');
+            const keysDiv = document.getElementById('keys');
+            keysDiv.innerHTML = '';
+            const today = new Date();
+            for (let i = 0; i < 7; i++) {
+                let d = new Date(today);
+                d.setDate(today.getDate() + i);
+                let dayNum = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / (1000 * 60 * 60 * 24));
+                let k = transformKey('2C00K900X028', dayNum);
+                let name = i === 0 ? 'Сегодня' : i === 1 ? 'Завтра' : d.toLocaleDateString('ru', {weekday:'short', day:'numeric'});
+                keysDiv.innerHTML += `<div class="key-item">${name} (${dayNum % 2 === 0 ? 'чёт' : 'нечёт'}): ${k}</div>`;
+            }
+        }
+    </script>
+</body>
+</html>

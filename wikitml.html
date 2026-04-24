@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Kashma Wiki</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a0033 0%, #2d1b4e 50%, #4b0082 100%);
+            color: #d4b8e8;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 30px;
+            background: rgba(42, 42, 90, 0.8);
+            border-bottom: 1px solid #5a4fa0;
+        }
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            background: linear-gradient(90deg, #FF6B00, #FFA500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .logo::before {
+            content: "☭ ";
+            -webkit-text-fill-color: #FF6B00;
+            font-size: 36px;
+        }
+        .nav { display: flex; gap: 15px; }
+        .nav a, .nav button {
+            color: #a97bc9;
+            text-decoration: none;
+            background: none;
+            border: none;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .nav a:hover, .nav button:hover { color: #d4b8e8; }
+        .search-box {
+            display: flex;
+            align-items: center;
+            background: #2a2a5a;
+            border: 1px solid #5a4fa0;
+            border-radius: 20px;
+            padding: 5px 15px;
+        }
+        .search-box input {
+            background: none;
+            border: none;
+            outline: none;
+            color: #d4b8e8;
+            font-size: 14px;
+            width: 200px;
+        }
+        .main {
+            display: flex;
+            padding: 20px;
+            gap: 20px;
+        }
+        .sidebar {
+            width: 200px;
+            background: rgba(42, 42, 90, 0.5);
+            border-radius: 8px;
+            padding: 15px;
+        }
+        .sidebar h3 {
+            color: #d4b8e8;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        .sidebar ul {
+            list-style: none;
+        }
+        .sidebar li {
+            padding: 8px 0;
+            border-bottom: 1px solid #3d3270;
+            cursor: pointer;
+        }
+        .sidebar li:hover { color: #7b4db3; }
+        .content {
+            flex: 1;
+            background: rgba(42, 42, 90, 0.5);
+            border-radius: 8px;
+            padding: 20px;
+        }
+        .article {
+            display: none;
+        }
+        .article.active { display: block; }
+        .article h1 {
+            font-size: 32px;
+            margin-bottom: 15px;
+            color: #d4b8e8;
+        }
+        .article img {
+            max-width: 300px;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+        .article p {
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+        .link-tag {
+            display: inline-block;
+            background: #4b3f8a;
+            padding: 5px 10px;
+            border-radius: 4px;
+            margin: 3px;
+            cursor: pointer;
+        }
+        .link-tag:hover { background: #5a4fa0; }
+        .admin-panel {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(26, 26, 74, 0.95);
+            z-index: 1000;
+            padding: 30px;
+        }
+        .admin-panel.show { display: block; }
+        .admin-form {
+            background: #2a2a5a;
+            border: 1px solid #5a4fa0;
+            border-radius: 8px;
+            padding: 20px;
+            max-width: 500px;
+            margin: 50px auto;
+        }
+        .admin-form input, .admin-form textarea, .admin-form select {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #5a4fa0;
+            border-radius: 4px;
+            background: #1a0033;
+            color: #d4b8e8;
+        }
+        .admin-form button {
+            background: #4b3f8a;
+            border: 1px solid #5a4fa0;
+            color: #d4b8e8;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        .admin-form button:hover { background: #5a4fa0; }
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            font-size: 30px;
+            cursor: pointer;
+            color: #a97bc9;
+        }
+        .edit-form {
+            display: none;
+        }
+        .edit-form.show { display: block; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">☭ Wikipedia</div>
+        <div class="search-box">
+            <input type="text" id="wikiSearch" placeholder="Поиск в вики...">
+        </div>
+        <div class="nav">
+            <a href="#" onclick="showPage('home')">Главная</a>
+            <a href="#">Все статьи</a>
+            <button onclick="openAdmin()">Админ</button>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="sidebar">
+            <h3>Категории</h3>
+            <ul>
+                <li onclick="showPage('user USSR')">СССР</li>
+                <li onclick="showPage('user VOV')">ВОВ</li>
+                <li onclick="showPage('user ISTORIYA')">ИСТОРИЯ</li>
+                <li onclick="showPage('user FIZIKA')">ФИЗИКА</li>
+            </ul>
+        </div>
+
+        <div class="content">
+            <div class="article active" id="home">
+                <h1>Добро пожаловать в Kashma Wiki!</h1>
+                <p>Здесь вы найдёте информацию о популярных сайтах и сервисах.</p>
+                <p>Выберите статью из списка слева или используйте поиск.</p>
+                <p><strong>📝 Администрация:</strong> Нажмите "Админ" вверху для добавления новых статей.</p>
+            </div>
+
+            <div class="article" id="user USSR">
+                <h1>СССР</h1>
+                <p><strong>Союз Советских Социалистических Республик</strong> - государство, существовавшее в 1922-1991 годах.</p>
+                <p>Столица: Москва</p>
+                <p>Первый руководитель: Владимир Ленин</p>
+                <p>Территория включала 15 союзных республик.</p>
+            </div>
+
+            <div class="article" id="user VOV">
+                <h1>ВОВ</h1>
+                <p><strong>Великая Отечественная война</strong> - война СССР против нацистской Германии и её союзников.</p>
+                <p>Период: 22 июня 1941 - 9 мая 1945</p>
+                <p>Победа советских войск! День Победы - 9 мая.</p>
+            </div>
+
+            <div class="article" id="user ISTORIYA">
+                <h1>ИСТОРИЯ</h1>
+                <p><strong>История</strong> - наука о прошлом человечества.</p>
+                <p>Изучает события, народы, государства и культуры.</p>
+            </div>
+
+            <div class="article" id="user FIZIKA">
+                <h1>ФИЗИКА</h1>
+                <p><strong>Физика</strong> - наука о природе, материи и её движении.</p>
+                <p>Основные разделы: механика, электричество, оптика, термодинамика.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-panel" id="adminPanel">
+        <div class="close-btn" onclick="closeAdmin()">×</div>
+        <div class="admin-form" id="loginForm">
+            <h2 style="margin-bottom:20px;">Вход для админа</h2>
+            <input type="password" id="adminCode" placeholder="Код администратора">
+            <button onclick="verifyAdmin()">Войти</button>
+            <button onclick="showAddForm()" style="background:#5a4fa0;">Добавить статью</button>
+        </div>
+        <div class="admin-form edit-form" id="editForm">
+            <h2 style="margin-bottom:20px;">Добавить/редактировать статью</h2>
+            <input type="text" id="siteName" placeholder="Название сайта">
+            <input type="text" id="siteUrl" placeholder="URL сайта">
+            <input type="text" id="siteImage" placeholder="URL картинки">
+            <textarea id="siteDesc" rows="5" placeholder="Описание"></textarea>
+            <input type="text" id="siteTags" placeholder="Теги (через запятую)">
+            <button onclick="saveArticle()">Сохранить</button>
+            <button onclick="backToLogin()" style="background:#c62828;">Назад</button>
+        </div>
+    </div>
+
+    <script>
+        function showPage(name) {
+            document.querySelectorAll('.article').forEach(a => a.classList.remove('active'));
+            document.getElementById(name).classList.add('active');
+        }
+
+        document.getElementById('wikiSearch').addEventListener('keyup', function(e) {
+            if (e.key === 'Enter') {
+                const q = this.value.toLowerCase();
+                const pages = ['google', 'youtube', 'vk', 'wikipedia', 'discord', 'minecraft', 'steam', 'telegram'];
+                for (let p of pages) {
+                    if (p.includes(q)) { showPage(p); return; }
+                }
+                showPage('home');
+            }
+        });
+
+        function openAdmin() {
+            document.getElementById('adminPanel').classList.add('show');
+        }
+
+        function closeAdmin() {
+            document.getElementById('adminPanel').classList.remove('show');
+        }
+
+        function verifyAdmin() {
+            const code = document.getElementById('adminCode').value;
+            if (code === '228007') {
+                document.getElementById('loginForm').style.display = 'none';
+                document.getElementById('editForm').classList.add('show');
+            } else {
+                alert('Неверный код!');
+            }
+        }
+
+        function showAddForm() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('editForm').classList.add('show');
+        }
+
+        function backToLogin() {
+            document.getElementById('editForm').classList.remove('show');
+            document.getElementById('loginForm').style.display = 'block';
+        }
+
+        function saveArticle() {
+            const name = document.getElementById('siteName').value.toLowerCase().replace(/\s+/g, '');
+            const title = document.getElementById('siteName').value;
+            const url = document.getElementById('siteUrl').value;
+            const img = document.getElementById('siteImage').value;
+            const desc = document.getElementById('siteDesc').value;
+            const tags = document.getElementById('siteTags').value;
+
+            const content = document.querySelector('.content');
+            const newArticle = document.createElement('div');
+            newArticle.className = 'article';
+            newArticle.id = name;
+            newArticle.innerHTML = `
+                <h1>${title}</h1>
+                ${img ? `<img src="${img}" alt="${title}">` : ''}
+                <p><strong>${title}</strong> - ${desc}</p>
+                <p><strong>Ссылка:</strong> <span class="link-tag" onclick="window.open('${url}')">${url}</span></p>
+                ${tags ? `<p><strong>Теги:</strong> ${tags.split(',').map(t => `<span class="link-tag">${t.trim()}</span>`).join('')}</p>` : ''}
+            `;
+            content.appendChild(newArticle);
+
+            const sidebar = document.querySelector('.sidebar ul');
+            const newLi = document.createElement('li');
+            newLi.textContent = title;
+            newLi.onclick = function() { showPage(name); };
+            sidebar.appendChild(newLi);
+
+            alert('Статья сохранена!');
+            document.getElementById('siteName').value = '';
+            document.getElementById('siteUrl').value = '';
+            document.getElementById('siteImage').value = '';
+            document.getElementById('siteDesc').value = '';
+            document.getElementById('siteTags').value = '';
+        }
+    </script>
+</body>
+</html>

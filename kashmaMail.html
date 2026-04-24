@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Kashma Mail</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a0033 0%, #2d1b4e 50%, #4b0082 100%);
+            color: #d4b8e8;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 30px;
+            background: rgba(42, 42, 90, 0.8);
+            border-bottom: 2px solid #FF6B00;
+        }
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            color: #FF6B00;
+        }
+        .logo span { color: #FF8C00; }
+        .auth-info {
+            font-size: 14px;
+            color: #a97bc9;
+        }
+        .auth-info a {
+            color: #FF8C00;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+        .main {
+            padding: 20px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .create-mail {
+            background: rgba(42, 42, 90, 0.8);
+            border: 1px solid #5a4fa0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .create-mail h3 {
+            color: #FF8C00;
+            margin-bottom: 15px;
+        }
+        .create-mail input {
+            padding: 10px;
+            margin-right: 10px;
+            background: #1a0033;
+            border: 1px solid #5a4fa0;
+            border-radius: 4px;
+            color: #d4b8e8;
+            width: 200px;
+        }
+        .create-mail button {
+            padding: 10px 20px;
+            background: linear-gradient(180deg, #FF6B00, #CC5500);
+            border: none;
+            color: white;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .mail-list {
+            background: rgba(42, 42, 90, 0.8);
+            border: 1px solid #5a4fa0;
+            border-radius: 8px;
+            padding: 20px;
+        }
+        .mail-list h3 {
+            color: #FF8C00;
+            margin-bottom: 15px;
+        }
+        .mail-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: #1a0033;
+            border: 1px solid #4b3f8a;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+        .mail-item:hover {
+            border-color: #FF6B00;
+        }
+        .mail-address {
+            color: #FF8C00;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        .mail-domain {
+            color: #7b6aa0;
+        }
+        .mail-pass {
+            color: #d4b8e8;
+            font-size: 12px;
+        }
+        .mail-actions button {
+            padding: 8px 15px;
+            background: #4b3f8a;
+            border: 1px solid #5a4fa0;
+            border-radius: 4px;
+            color: #d4b8e8;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+        .mail-actions button:hover {
+            background: #5a4fa0;
+        }
+        .mail-actions .copy-btn {
+            background: linear-gradient(180deg, #2e7d32, #1b5e20);
+            border-color: #4caf50;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal.show { display: flex; }
+        .modal-content {
+            background: rgba(42, 42, 90, 0.95);
+            border: 2px solid #FF6B00;
+            border-radius: 8px;
+            padding: 30px;
+            width: 350px;
+        }
+        .modal-content h2 {
+            color: #FF8C00;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .modal-content input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            background: #1a0033;
+            border: 1px solid #5a4fa0;
+            border-radius: 4px;
+            color: #d4b8e8;
+        }
+        .modal-content button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            background: linear-gradient(180deg, #FF6B00, #CC5500);
+            border: none;
+            color: white;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .modal-content .close-btn {
+            color: #7b6aa0;
+            cursor: pointer;
+            text-align: center;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+        .reg-section {
+            background: rgba(42, 42, 90, 0.8);
+            border: 1px solid #5a4fa0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        .reg-section h3 {
+            color: #FF8C00;
+            margin-bottom: 15px;
+        }
+        .reg-form {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+        .reg-form input, .reg-form select {
+            padding: 10px;
+            background: #1a0033;
+            border: 1px solid #5a4fa0;
+            border-radius: 4px;
+            color: #d4b8e8;
+        }
+        .reg-form input {
+            flex: 1;
+            min-width: 150px;
+        }
+        .reg-form select {
+            min-width: 120px;
+        }
+        .reg-form button {
+            padding: 10px 20px;
+            background: linear-gradient(180deg, #FF6B00, #CC5500);
+            border: none;
+            color: white;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .reg-history {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .reg-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            background: #1a0033;
+            border: 1px solid #4b3f8a;
+            border-radius: 4px;
+            margin-bottom: 5px;
+            font-size: 13px;
+        }
+        .reg-site {
+            color: #FF8C00;
+        }
+        .reg-email {
+            color: #d4b8e8;
+        }
+        .reg-actions {
+            display: flex;
+            gap: 5px;
+        }
+        .reg-actions button {
+            padding: 5px 10px;
+            font-size: 12px;
+            background: #4b3f8a;
+            border: 1px solid #5a4fa0;
+            border-radius: 4px;
+            color: #d4b8e8;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">Kashma<span>Mail</span></div>
+        <div class="auth-info" id="authInfo">
+            <a onclick="showLogin()">Войти</a>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="create-mail">
+            <h3>📧 Создать почту</h3>
+            <input type="text" id="newMailUser" placeholder="Имя пользователя">
+            <span style="color:#7b6aa0">@</span>
+            <input type="text" value="kashma.mail" disabled style="width:130px;opacity:0.7">
+            <div style="margin-top:10px;display:flex;gap:10px;align-items:center">
+                <input type="text" id="newMailPass" placeholder="Пароль (или оставь пустым для генерации)">
+                <button onclick="document.getElementById('newMailPass').value = Math.random().toString(36).substring(2, 10)">🎲</button>
+                <button onclick="createMail()">Создать</button>
+            </div>
+        </div>
+
+        <div class="mail-list" id="mailList">
+            <h3>📬 Мои почты</h3>
+            <div id="mailsContainer"></div>
+        </div>
+
+        <div class="reg-section">
+            <h3>🔗 Регистрация на сайтах</h3>
+            <div class="reg-form">
+                <select id="siteSelect">
+                    <option value="kashmatube">KashmaTube</option>
+                    <option value="custom">Свой сайт</option>
+                </select>
+                <input type="text" id="customSite" placeholder="Название сайта" style="display:none">
+                <input type="text" id="regLogin" placeholder="Логин">
+                <input type="text" id="regPass" placeholder="Пароль">
+                <select id="mailSelect"></select>
+                <button onclick="doRegister()">Зарегистрировать</button>
+            </div>
+            <div class="reg-history">
+                <h4 style="color:#7b6aa0;margin-bottom:10px;">История регистраций:</h4>
+                <div id="regHistory"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <h2>Вход в Kashma Mail</h2>
+            <input type="text" id="loginName" placeholder="Имя аккаунта">
+            <input type="password" id="loginPass" placeholder="Пароль">
+            <button onclick="doLogin()">Войти</button>
+            <button onclick="doRegisterAccount()" style="background:#4b3f8a;">Регистрация</button>
+            <div class="close-btn" onclick="closeLogin()">Закрыть</div>
+        </div>
+    </div>
+
+    <script>
+        let currentAccount = null;
+        let accounts = JSON.parse(localStorage.getItem('kashma_accounts') || '{}');
+        let registrations = JSON.parse(localStorage.getItem('kashma_registrations') || '[]');
+
+        function init() {
+            const saved = localStorage.getItem('kashma_current');
+            if (saved) {
+                currentAccount = JSON.parse(saved);
+                updateUI();
+            } else {
+                showLogin();
+            }
+            updateMailSelect();
+        }
+
+        function showLogin() {
+            if (!currentAccount) {
+                document.getElementById('loginModal').classList.add('show');
+            }
+        }
+
+        function closeLogin() {
+            document.getElementById('loginModal').classList.remove('show');
+        }
+
+        function doLogin() {
+            const name = document.getElementById('loginName').value.trim();
+            const pass = document.getElementById('loginPass').value;
+            if (!accounts[name] || accounts[name] !== pass) {
+                alert('Неверные данные!');
+                return;
+            }
+            currentAccount = { name };
+            localStorage.setItem('kashma_current', JSON.stringify(currentAccount));
+            closeLogin();
+            updateUI();
+        }
+
+        function doRegisterAccount() {
+            const name = document.getElementById('loginName').value.trim();
+            const pass = document.getElementById('loginPass').value;
+            if (!name || !pass) {
+                alert('Заполните все поля!');
+                return;
+            }
+            if (accounts[name]) {
+                alert('Аккаунт уже существует!');
+                return;
+            }
+            accounts[name] = pass;
+            localStorage.setItem('kashma_accounts', JSON.stringify(accounts));
+            currentAccount = { name };
+            localStorage.setItem('kashma_current', JSON.stringify(currentAccount));
+            closeLogin();
+            updateUI();
+        }
+
+        function updateUI() {
+            if (currentAccount) {
+                document.getElementById('authInfo').innerHTML = `<b style="color:#FF8C00">${currentAccount.name}</b> | <a onclick="logout()">Выйти</a>`;
+                renderMails();
+                renderRegHistory();
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('kashma_current');
+            currentAccount = null;
+            showLogin();
+        }
+
+        function createMail() {
+            if (!currentAccount) return;
+            const user = document.getElementById('newMailUser').value.trim();
+            if (!user) return;
+
+            const mail = user + '@kashma.mail';
+            const key = currentAccount.name + '_mails';
+            let mails = JSON.parse(localStorage.getItem(key) || '[]');
+
+            const userPass = document.getElementById('newMailPass').value.trim();
+            const pass = userPass || Math.random().toString(36).substring(2, 10);
+            mails.push({ address: mail, password: pass });
+            localStorage.setItem(key, JSON.stringify(mails));
+            document.getElementById('newMailUser').value = '';
+            document.getElementById('newMailPass').value = '';
+            renderMails();
+            updateMailSelect();
+        }
+
+        function renderMails() {
+            if (!currentAccount) return;
+            const key = currentAccount.name + '_mails';
+            const mails = JSON.parse(localStorage.getItem(key) || '[]');
+            const container = document.getElementById('mailsContainer');
+
+            if (mails.length === 0) {
+                container.innerHTML = '<p style="color:#7b6aa0;text-align:center;padding:20px;">Почт пока нет</p>';
+                return;
+            }
+
+            container.innerHTML = mails.map((m, i) => `
+                <div class="mail-item">
+                    <div>
+                        <div class="mail-address">${m.address}</div>
+                        <div class="mail-pass">Пароль: ${m.password}</div>
+                    </div>
+                    <div class="mail-actions">
+                        <button class="copy-btn" onclick="copyMail('${m.address}')">Копировать</button>
+                        <button onclick="deleteMail(${i})">Удалить</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function copyMail(text) {
+            navigator.clipboard.writeText(text);
+            alert('Скопировано!');
+        }
+
+        function deleteMail(index) {
+            if (!currentAccount) return;
+            const key = currentAccount.name + '_mails';
+            let mails = JSON.parse(localStorage.getItem(key) || '[]');
+            mails.splice(index, 1);
+            localStorage.setItem(key, JSON.stringify(mails));
+            renderMails();
+            updateMailSelect();
+        }
+
+        function updateMailSelect() {
+            if (!currentAccount) return;
+            const key = currentAccount.name + '_mails';
+            const mails = JSON.parse(localStorage.getItem(key) || '[]');
+            const sel = document.getElementById('mailSelect');
+            sel.innerHTML = mails.map(m => `<option value="${m.address}">${m.address}</option>`).join('') || '<option>Нет почт</option>';
+        }
+
+        function doRegister() {
+            const site = document.getElementById('siteSelect').value;
+            const custom = document.getElementById('customSite').value.trim();
+            const login = document.getElementById('regLogin').value.trim();
+            const pass = document.getElementById('regPass').value;
+            const mail = document.getElementById('mailSelect').value;
+
+            if (!login || !pass || mail === 'Нет почт') {
+                alert('Заполните все поля!');
+                return;
+            }
+
+            const siteName = site === 'custom' ? custom : site;
+            registrations.unshift({
+                site: siteName,
+                login,
+                pass,
+                mail,
+                date: new Date().toLocaleString('ru')
+            });
+            localStorage.setItem('kashma_registrations', JSON.stringify(registrations));
+            renderRegHistory();
+            document.getElementById('regLogin').value = '';
+            document.getElementById('regPass').value = '';
+        }
+
+        function renderRegHistory() {
+            const div = document.getElementById('regHistory');
+            if (registrations.length === 0) {
+                div.innerHTML = '<p style="color:#7b6aa0">Нет записей</p>';
+                return;
+            }
+            div.innerHTML = registrations.map((r, i) => `
+                <div class="reg-item">
+                    <div>
+                        <span class="reg-site">${r.site}</span><br>
+                        <span class="reg-email">${r.login} | ${r.pass} | 📧 ${r.mail}</span>
+                    </div>
+                    <div class="reg-actions">
+                        <button onclick="copyReg(${i})">Копировать</button>
+                        <button onclick="deleteReg(${i})">×</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function copyReg(index) {
+            const r = registrations[index];
+            navigator.clipboard.writeText(`${r.site}: ${r.login}: ${r.pass}`);
+        }
+
+        function deleteReg(index) {
+            registrations.splice(index, 1);
+            localStorage.setItem('kashma_registrations', JSON.stringify(registrations));
+            renderRegHistory();
+        }
+
+        document.getElementById('siteSelect').addEventListener('change', function() {
+            document.getElementById('customSite').style.display = this.value === 'custom' ? 'block' : 'none';
+        });
+
+        init();
+    </script>
+</body>
+</html>

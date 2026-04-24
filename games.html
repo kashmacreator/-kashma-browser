@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Игры - Kashma Net</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a0033 0%, #2d1b4e 50%, #4b0082 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        h1 {
+            color: #d4b8e8;
+            margin-bottom: 20px;
+        }
+        .game-tabs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .game-btn {
+            padding: 15px 30px;
+            background: #4b3f8a;
+            border: 1px solid #5a4fa0;
+            border-radius: 8px;
+            color: #d4b8e8;
+            font-size: 18px;
+            cursor: pointer;
+        }
+        .game-btn:hover { background: #5a4fa0; }
+        #snake { display: none; }
+        #snake.active { display: block; }
+        #miner { display: none; }
+        #miner.active { display: block; }
+        canvas {
+            background: #2a2a5a;
+            border: 2px solid #5a4fa0;
+            border-radius: 4px;
+        }
+        .snake-score {
+            color: #d4b8e8;
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+        .miner-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 30px);
+            gap: 2px;
+            background: #3d3270;
+            padding: 5px;
+            border-radius: 4px;
+        }
+        .cell {
+            width: 30px;
+            height: 30px;
+            background: #4b3f8a;
+            border: 1px solid #5a4fa0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #d4b8e8;
+            cursor: pointer;
+        }
+        .cell:hover:not(.open) { background: #5a4fa0; }
+        .cell.open { background: #2a2a5a; }
+        .cell.mine { background: #c62828; }
+        .piece {
+            font-size: 28px;
+            text-align: center;
+            line-height: 40px;
+        }
+        .piece.white { color: #fff; text-shadow: 0 0 2px #000; }
+        .piece.black { color: #222; }
+        .checkers-cell {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 28px;
+        }
+        .checkers-cell.white { background: #d4b8e8; }
+        .checkers-cell.black { background: #4b3f8a; }
+        .checkers-cell.selected { border: 3px solid #7b4db3; }
+        .chess-cell {
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 32px;
+        }
+        .chess-cell.light { background: #d4b8e8; color: #000; }
+        .chess-cell.dark { background: #4b3f8a; color: #fff; }
+        #planes { display: none; }
+        #planes.active { display: block; }
+        #ships { display: none; }
+        #ships.active { display: block; }
+        #room { display: none; }
+        #room.active { display: block; }
+        .rooms-menu {
+            background: rgba(42, 42, 90, 0.8);
+            border: 1px solid #5a4fa0;
+            border-radius: 8px;
+            padding: 20px;
+            width: 400px;
+        }
+        .rooms-menu h3 {
+            color: #FF8C00;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .server-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: #2a2a5a;
+            border: 1px solid #5a4fa0;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            cursor: pointer;
+        }
+        .server-item:hover { border-color: #FF6B00; }
+        .server-name { color: #d4b8e8; font-weight: bold; }
+        .server-players { color: #7b6aa0; font-size: 12px; }
+        .server-online { color: #4caf50; }
+        .rooms-game-container {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+        .rooms-game-area {
+            width: 600px;
+            height: 400px;
+            background: #2a2a5a;
+            border: 2px solid #5a4fa0;
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+        .rooms-player {
+            position: absolute;
+            font-size: 28px;
+            transition: all 0.08s;
+        }
+        .rooms-chat {
+            width: 280px;
+            background: rgba(42, 42, 90, 0.8);
+            border: 1px solid #5a4fa0;
+            border-radius: 8px;
+            padding: 15px;
+            max-height: 400px;
+        }
+        .rooms-chat h3 {
+            color: #FF8C00;
+            margin-bottom: 10px;
+        }
+        .rooms-messages {
+            height: 220px;
+            overflow-y: auto;
+            margin-bottom: 10px;
+            padding: 10px;
+            background: #1a0033;
+            border-radius: 4px;
+        }
+        .rooms-message {
+            margin-bottom: 6px;
+            padding: 5px 8px;
+            background: rgba(75, 63, 138, 0.3);
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        .rooms-message.me {
+            background: rgba(255, 107, 0, 0.2);
+            border-left: 3px solid #FF6B00;
+        }
+        .rooms-message .name { color: #FF8C00; font-weight: bold; }
+        .rooms-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 4px;
+        }
+        .rooms-btn {
+            padding: 6px 4px;
+            background: #4b3f8a;
+            border: 1px solid #5a4fa0;
+            border-radius: 4px;
+            color: #d4b8e8;
+            font-size: 10px;
+            cursor: pointer;
+        }
+        .rooms-btn:hover { background: #5a4fa0; }
+        .rooms-controls {
+            margin-top: 8px;
+            text-align: center;
+            color: #7b6aa0;
+            font-size: 11px;
+        }
+        .rooms-container {
+            display: flex;
+            gap: 20px;
+        }
+        .rooms-game-area {
+            width: 600px;
+            height: 450px;
+            background: #2a2a5a;
+            border: 2px solid #5a4fa0;
+            border-radius: 8px;
+            position: relative;
+        }
+        .rooms-sidebar {
+            width: 300px;
+            background: rgba(42, 42, 90, 0.8);
+            border: 1px solid #5a4fa0;
+            border-radius: 8px;
+            padding: 15px;
+        }
+        .rooms-sidebar h3 {
+            color: #FF8C00;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .color-picker, .shape-picker, .hat-picker {
+            text-align: center;
+            margin-bottom: 10px;
+            padding: 10px;
+            background: #1a0033;
+            border-radius: 4px;
+        }
+        .color-picker span, .shape-picker span, .hat-picker span { color: #d4b8e8; font-size: 13px; }
+        .color-options, .shape-options, .hat-options {
+            display: flex;
+            gap: 5px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .color-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 4px;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+        .color-btn:hover { border-color: #fff; }
+        .color-btn.active { border-color: #fff; transform: scale(1.1); }
+        .shape-btn {
+            font-size: 24px;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 4px;
+            background: #4b3f8a;
+            border: 2px solid transparent;
+        }
+        .shape-btn:hover { border-color: #7b4db3; }
+        .shape-btn.active { border-color: #FF6B00; background: #5a4fa0; }
+        .hat-btn {
+            font-size: 18px;
+            cursor: pointer;
+            padding: 4px 6px;
+            border-radius: 4px;
+            background: #4b3f8a;
+            border: 2px solid transparent;
+        }
+        .hat-btn:hover { border-color: #7b4db3; }
+        .hat-btn.active { border-color: #FF6B00; background: #5a4fa0; }
+        .clothes-picker {
+            text-align: center;
+            margin-bottom: 10px;
+            padding: 10px;
+            background: #1a0033;
+            border-radius: 4px;
+        }
+        .clothes-picker span { color: #d4b8e8; font-size: 13px; }
+        .clothes-options {
+            display: flex;
+            gap: 5px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .clothes-btn {
+            font-size: 18px;
+            cursor: pointer;
+            padding: 4px 6px;
+            border-radius: 4px;
+            background: #4b3f8a;
+            border: 2px solid transparent;
+        }
+        .clothes-btn:hover { border-color: #7b4db3; }
+        .clothes-btn.active { border-color: #FF6B00; background: #5a4fa0; }
+        .rooms-chat {
+            background: #2a2a5a;
+            border: 1px solid #5a4fa0;
+            border-radius: 8px;
+            padding: 15px;
+        }
+        .rooms-chat h3 { color: #FF8C00; margin-bottom: 10px; font-size: 16px; }
+        .rooms-messages {
+            height: 120px;
+            overflow-y: auto;
+            margin-bottom: 10px;
+            padding: 10px;
+            background: #1a0033;
+            border-radius: 4px;
+        }
+        .rooms-message {
+            margin-bottom: 6px;
+            padding: 5px 8px;
+            background: rgba(75, 63, 138, 0.3);
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        .rooms-message.me { background: rgba(255, 107, 0, 0.2); border-left: 3px solid #FF6B00; }
+        .rooms-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 4px;
+        }
+        .rooms-btn {
+            padding: 6px 4px;
+            background: #4b3f8a;
+            border: 1px solid #5a4fa0;
+            border-radius: 4px;
+            color: #d4b8e8;
+            font-size: 10px;
+            cursor: pointer;
+        }
+        .rooms-btn:hover { background: #5a4fa0; }
+        .rooms-controls {
+            margin-top: 8px;
+            text-align: center;
+            color: #7b6aa0;
+            font-size: 11px;
+        }
+        .rooms-player { position: absolute; font-size: 28px; }
+    </style>
+</head>
+<body>
+    <h1>Игры Kashma Net</h1>
+    
+    <div class="game-tabs">
+        <button class="game-btn" onclick="showGame('snake')">Змейка</button>
+        <button class="game-btn" onclick="showGame('miner')">Сапёр</button>
+        <button class="game-btn" onclick="showGame('checkers')">Шашки</button>
+        <button class="game-btn" onclick="showGame('chess')">Шахматы</button>
+        <button class="game-btn" onclick="showGame('planes')">Сбить самолёты</button>
+        <button class="game-btn" onclick="showGame('ships')">Корабли</button>
+        <button class="game-btn" onclick="showGame('rooms')">KashmaRooms</button>
+    </div>
+
+    <div id="snake" class="active">
+        <div class="snake-score">Счёт: <span id="score">0</span></div>
+        <canvas id="canvas" width="300" height="300"></canvas>
+    </div>
+
+    <div id="miner" style="display:none;">
+        <div class="miner-grid" id="grid"></div>
+    </div>
+
+    <div id="checkers">
+        <div class="snake-score">Ход: <span id="checkersTurn">Белые</span></div>
+        <div class="miner-grid" id="checkersBoard" style="grid-template-columns:repeat(8,40px);gap:2px;background:#1a1a4a;padding:5px;border-radius:4px;"></div>
+    </div>
+
+    <div id="chess">
+        <div class="snake-score">Ход: <span id="chessTurn">Белые</span></div>
+        <div class="miner-grid" id="chessBoard" style="grid-template-columns:repeat(8,45px);gap:1px;background:#1a1a4a;padding:5px;border-radius:4px;"></div>
+    </div>
+
+    <div id="planes" style="display:none;">
+        <div class="snake-score">Счёт: <span id="planesScore">0</span> | Жизни: <span id="planesLives">3</span></div>
+        <canvas id="planesCanvas" width="600" height="400"></canvas>
+    </div>
+
+    <div id="ships" style="display:none;">
+        <div class="snake-score">Счёт: <span id="shipsScore">0</span></div>
+        <canvas id="shipsCanvas" width="600" height="400"></canvas>
+    </div>
+
+<div id="room">
+        <div class="rooms-container">
+            <div class="rooms-game-area" id="roomsArea"></div>
+            <div class="rooms-sidebar">
+                <h3>🎮 KashmaRooms</h3>
+                <div class="color-picker">
+                    <span>Цвет: </span>
+                    <div class="color-options">
+                        <div class="color-btn" style="background:#FF6B00;" onclick="setPlayerColor('#FF6B00')"></div>
+                        <div class="color-btn" style="background:#e74c3c;" onclick="setPlayerColor('#e74c3c')"></div>
+                        <div class="color-btn" style="background:#2ecc71;" onclick="setPlayerColor('#2ecc71')"></div>
+                        <div class="color-btn" style="background:#3498db;" onclick="setPlayerColor('#3498db')"></div>
+                        <div class="color-btn" style="background:#9b59b6;" onclick="setPlayerColor('#9b59b6')"></div>
+                    </div>
+                </div>
+                <div class="shape-picker">
+                    <span>Форма: </span>
+                    <div class="shape-options">
+                        <div class="shape-btn active" onclick="setPlayerShape('circle')">⭕</div>
+                        <div class="shape-btn" onclick="setPlayerShape('square')">⬜</div>
+                        <div class="shape-btn" onclick="setPlayerShape('triangle')">🔺</div>
+                    </div>
+                </div>
+                <div class="hat-picker">
+                    <span>Шляпа: </span>
+                    <div class="hat-options">
+                        <div class="hat-btn active" onclick="setPlayerHat('')">❌</div>
+                        <div class="hat-btn" onclick="setPlayerHat('🎩')">🎩</div>
+                        <div class="hat-btn" onclick="setPlayerHat('👑')">👑</div>
+                        <div class="hat-btn" onclick="setPlayerHat('🎓')">🎓</div>
+                        <div class="hat-btn" onclick="setPlayerHat('🧢')">🧢</div>
+                    </div>
+                </div>
+                <div class="clothes-picker">
+                    <span>Одежда: </span>
+                    <div class="clothes-options">
+                        <div class="clothes-btn" onclick="setClothes('none')">❌</div>
+                        <div class="clothes-btn" onclick="setClothes('🧥')">🧥</div>
+                        <div class="clothes-btn" onclick="setClothes('👕')">👕</div>
+                        <div class="clothes-btn" onclick="setClothes('🧤')">🧤</div>
+                        <div class="clothes-btn" onclick="setClothes('👔')">👔</div>
+                        <div class="clothes-btn" onclick="setClothes('👗')">👗</div>
+                    </div>
+                </div>
+                <div class="rooms-chat">
+                    <h3>💬 Чат</h3>
+                    <div class="rooms-messages" id="roomsMessages"></div>
+                    <div class="rooms-buttons">
+                        <button class="rooms-btn" onclick="sendRoomMsg('Привет! 👋')">Привет</button>
+                        <button class="rooms-btn" onclick="sendRoomMsg('Пока! 👋')">Пока!</button>
+                        <button class="rooms-btn" onclick="sendRoomMsg('Как дела? 🤔')">Как дела?</button>
+                        <button class="rooms-btn" onclick="sendRoomMsg('Хорошо 😊')">Хорошо</button>
+                        <button class="rooms-btn" onclick="sendRoomMsg('Нормально 😐')">Нормально</button>
+                        <button class="rooms-btn" onclick="sendRoomMsg('Плохо 😢')">Плохо</button>
+                        <button class="rooms-btn" onclick="sendRoomMsg('Почему? ❓')">Почему?</button>
+                        <button class="rooms-btn" onclick="sendRoomMsg('Жаль 😔')">Жаль</button>
+                        <button class="rooms-btn" onclick="sendRoomMsg('Пошли играть! 🎮')">Пошли играть</button>
+                    </div>
+                </div>
+                <div class="rooms-controls">↑↓←→ — движение</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showGame(name) {
+            document.getElementById('snake').classList.remove('active');
+            document.getElementById('miner').classList.remove('active');
+            document.getElementById('checkers').style.display = 'none';
+            document.getElementById('chess').style.display = 'none';
+            document.getElementById('planes').style.display = 'none';
+            document.getElementById('ships').style.display = 'none';
+            document.getElementById('room').style.display = 'none';
+            if (name === 'snake') { document.getElementById('snake').classList.add('active'); initSnake(); }
+            else if (name === 'miner') { document.getElementById('miner').style.display = 'block'; initMiner(); }
+            else if (name === 'checkers') { document.getElementById('checkers').style.display = 'block'; initCheckers(); }
+            else if (name === 'chess') { document.getElementById('chess').style.display = 'block'; initChess(); }
+            else if (name === 'planes') { document.getElementById('planes').style.display = 'block'; document.getElementById('planes').classList.add('active'); initPlanes(); }
+            else if (name === 'ships') { document.getElementById('ships').style.display = 'block'; document.getElementById('ships').classList.add('active'); initShips(); }
+            else if (name === 'rooms') { document.getElementById('room').style.display = 'block'; initRooms(); }
+        }
+
+        // Змейка
+        let snake = { x: 10, y: 10, dir: {x: 1, y: 0}, body: [], score: 0 };
+        let food = { x: 15, y: 15 };
+        let timer = null;
+
+        function initSnake() {
+            snake = { x: 10, y: 10, dir: {x: 1, y: 0}, body: [{x: 10, y: 10}], score: 0 };
+            food = { x: Math.floor(Math.random() * 19), y: Math.floor(Math.random() * 19) };
+            document.getElementById('score').textContent = '0';
+            if (timer) clearInterval(timer);
+            timer = setInterval(updateSnake, 150);
+            drawSnake();
+        }
+
+        function updateSnake() {
+            snake.x += snake.dir.x;
+            snake.y += snake.dir.y;
+            if (snake.x < 0) snake.x = 19;
+            if (snake.x > 19) snake.x = 0;
+            if (snake.y < 0) snake.y = 19;
+            if (snake.y > 19) snake.y = 0;
+
+            if (snake.x === food.x && snake.y === food.y) {
+                snake.score += 10;
+                document.getElementById('score').textContent = snake.score;
+                food = { x: Math.floor(Math.random() * 19), y: Math.floor(Math.random() * 19) };
+            } else {
+                snake.body.pop();
+            }
+            snake.body.unshift({x: snake.x, y: snake.y});
+            drawSnake();
+        }
+
+        function drawSnake() {
+            const cvs = document.getElementById('canvas');
+            const ctx = cvs.getContext('2d');
+            ctx.fillStyle = '#2a2a5a';
+            ctx.fillRect(0, 0, 300, 300);
+            ctx.fillStyle = '#7b4db3';
+            snake.body.forEach(s => ctx.fillRect(s.x * 15 + 1, s.y * 15 + 1, 13, 13));
+            ctx.fillStyle = '#ef5350';
+            ctx.beginPath();
+            ctx.arc(food.x * 15 + 7.5, food.y * 15 + 7.5, 5, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'ArrowUp' && snake.dir.y !== 1) snake.dir = {x: 0, y: -1};
+            if (e.key === 'ArrowDown' && snake.dir.y !== -1) snake.dir = {x: 0, y: 1};
+            if (e.key === 'ArrowLeft' && snake.dir.x !== 1) snake.dir = {x: -1, y: 0};
+            if (e.key === 'ArrowRight' && snake.dir.x !== -1) snake.dir = {x: 1, y: 0};
+        });
+
+        // Сапёр
+        let grid = [];
+        function initMiner() {
+            grid = [];
+            for (let i = 0; i < 10; i++) {
+                grid[i] = [];
+                for (let j = 0; j < 10; j++) grid[i][j] = {m: false, o: false, f: false, n: 0};
+            }
+            let n = 0;
+            while (n < 10) {
+                let x = Math.floor(Math.random() * 10);
+                let y = Math.floor(Math.random() * 10);
+                if (!grid[y][x].m) { grid[y][x].m = true; n++; }
+            }
+            for (let y = 0; y < 10; y++) {
+                for (let x = 0; x < 10; x++) {
+                    if (!grid[y][x].m) {
+                        let c = 0;
+                        for (let dy = -1; dy <= 1; dy++)
+                            for (let dx = -1; dx <= 1; dx++)
+                                if (y+dy >= 0 && y+dy < 10 && x+dx >= 0 && x+dx < 10 && grid[y+dy][x+dx].m) c++;
+                        grid[y][x].n = c;
+                    }
+                }
+            }
+            drawMiner();
+        }
+
+        function drawMiner() {
+            const g = document.getElementById('grid');
+            g.innerHTML = '';
+            for (let y = 0; y < 10; y++) {
+                for (let x = 0; x < 10; x++) {
+                    const c = document.createElement('div');
+                    c.className = 'cell' + (grid[y][x].o ? ' open' : '') + (grid[y][x].m && grid[y][x].o ? ' mine' : '');
+                    c.textContent = grid[y][x].o ? (grid[y][x].m ? '💣' : (grid[y][x].n || '')) : '';
+                    c.onclick = () => click(x, y);
+                    c.oncontextmenu = e => { e.preventDefault(); flag(x, y); };
+                    g.appendChild(c);
+                }
+            }
+        }
+
+        function click(x, y) {
+            if (grid[y][x].f || grid[y][x].o) return;
+            grid[y][x].o = true;
+            if (grid[y][x].m) { alert('Ба-бах!'); initMiner(); return; }
+            if (grid[y][x].n === 0) {
+                for (let dy = -1; dy <= 1; dy++)
+                    for (let dx = -1; dx <= 1; dx++)
+                        if (y+dy >= 0 && y+dy < 10 && x+dx >= 0 && x+dx < 10 && !grid[y+dy][x+dx].o) click(x+dx, y+dy);
+            }
+            drawMiner();
+        }
+
+        function flag(x, y) {
+            if (grid[y][x].o) return;
+            grid[y][x].f = !grid[y][x].f;
+            drawMiner();
+        }
+
+        initSnake();
+
+        // Шашки
+        let checkers = {
+            board: [],
+            turn: 'white',
+            selected: null
+        };
+
+        function initCheckers() {
+            checkers.board = [];
+            checkers.turn = 'white';
+            checkers.selected = null;
+            document.getElementById('checkersTurn').textContent = 'Белые';
+            
+            for (let y = 0; y < 8; y++) {
+                checkers.board[y] = [];
+                for (let x = 0; x < 8; x++) {
+                    if ((x + y) % 2 === 1) {
+                        if (y < 3) checkers.board[y][x] = { color: 'black', king: false };
+                        else if (y > 4) checkers.board[y][x] = { color: 'white', king: false };
+                        else checkers.board[y][x] = null;
+                    } else {
+                        checkers.board[y][x] = null;
+                    }
+                }
+            }
+            drawCheckers();
+        }
+
+        function drawCheckers() {
+            const b = document.getElementById('checkersBoard');
+            b.innerHTML = '';
+            for (let y = 0; y < 8; y++) {
+                for (let x = 0; x < 8; x++) {
+                    const c = document.createElement('div');
+                    c.className = 'checkers-cell ' + ((x + y) % 2 === 0 ? 'white' : 'black');
+                    const p = checkers.board[y][x];
+                    if (checkers.selected && checkers.selected.x === x && checkers.selected.y === y) {
+                        c.style.border = '3px solid #7b4db3';
+                    }
+                    if (p) {
+                        c.innerHTML = p.color === 'white' ? '⚪' : '⚫';
+                        if (p.king) c.innerHTML += '👑';
+                    }
+                    c.onclick = () => clickCheckers(x, y);
+                    b.appendChild(c);
+                }
+            }
+        }
+
+        function clickCheckers(x, y) {
+            const p = checkers.board[y][x];
+            if (checkers.selected) {
+                if (p && p.color === checkers.turn) {
+                    checkers.selected = { x, y };
+                    drawCheckers();
+                    return;
+                }
+                const from = checkers.selected;
+                const to = { x, y };
+                if (canMoveCheckers(from, to)) {
+                    moveCheckers(from, to);
+                    checkers.selected = null;
+                    checkers.turn = checkers.turn === 'white' ? 'black' : 'white';
+                    document.getElementById('checkersTurn').textContent = checkers.turn === 'white' ? 'Белые' : 'Чёрные';
+                    botCheckers();
+                } else {
+                    checkers.selected = null;
+                }
+                drawCheckers();
+            } else if (p && p.color === checkers.turn) {
+                checkers.selected = { x, y };
+                drawCheckers();
+            }
+        }
+
+        function canMoveCheckers(from, to) {
+            const p = checkers.board[from.y][from.x];
+            const dy = p.color === 'white' ? -1 : 1;
+            const dp = Math.abs(to.x - from.x);
+            const dyv = to.y - from.y;
+            
+            if (!checkers.board[to.y][to.x]) {
+                if (dp === 1 && (p.king ? Math.abs(dyv) === 1 : dyv === dy)) return true;
+                if (dp === 2 && Math.abs(dyv) === 2) {
+                    const mx = (from.x + to.x) / 2;
+                    const my = (from.y + to.y) / 2;
+                    const mp = checkers.board[my][mx];
+                    if (mp && mp.color !== p.color) return true;
+                }
+            }
+            return false;
+        }
+
+        function moveCheckers(from, to) {
+            const p = checkers.board[from.y][from.x];
+            checkers.board[to.y][to.x] = p;
+            checkers.board[from.y][from.x] = null;
+            if (Math.abs(to.y - from.y) === 2) {
+                const mx = (from.x + to.x) / 2;
+                const my = (from.y + to.y) / 2;
+                checkers.board[my][mx] = null;
+            }
+            if ((p.color === 'white' && to.y === 0) || (p.color === 'black' && to.y === 7)) {
+                p.king = true;
+            }
+        }
+
+        function botCheckers() {
+            if (checkers.turn !== 'black') return;
+            setTimeout(() => {
+                const moves = [];
+                for (let y = 0; y < 8; y++) {
+                    for (let x = 0; x < 8; x++) {
+                        const p = checkers.board[y][x];
+                        if (p && p.color === 'black') {
+                            for (let dx = -1; dx <= 1; dx += 2) {
+                                for (let dy = -1; dy <= 1; dy++) {
+                                    if (y + dy >= 0 && y + dy < 8 && x + dx >= 0 && x + dx < 8) {
+                                        if (canMoveCheckers({x, y}, {x: x + dx, y: y + dy})) {
+                                            moves.push({ from: {x, y}, to: {x: x + dx, y: y + dy} });
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                if (moves.length > 0) {
+                    const m = moves[Math.floor(Math.random() * moves.length)];
+                    checkers.selected = m.from;
+                    moveCheckers(m.from, m.to);
+                }
+                checkers.turn = 'white';
+                document.getElementById('checkersTurn').textContent = 'Белые';
+                drawCheckers();
+            }, 500);
+        }
+
+        // Шахматы
+        let chess = {
+            board: [],
+            turn: 'white'
+        };
+
+        function initChess() {
+            chess.turn = 'white';
+            document.getElementById('chessTurn').textContent = 'Белые';
+            const setup = [
+                '♜', '♞', '♝', '♛', '♚', '♝', '♞', '♜',
+                '♟', '♟', '♟', '♟', '♟', '♟', '♟', '♟',
+                '', '', '', '', '', '', '', '',
+                '', '', '', '', '', '', '', '',
+                '', '', '', '', '', '', '',
+                '', '', '', '', '', '', '',
+                '♙', '♙', '♙', '♙', '♙', '♙', '♙', '♙',
+                '♖', '♘', '♗', '♕', '♔', '♗', '♘', '♖'
+            ];
+            chess.board = [];
+            for (let y = 0; y < 8; y++) {
+                chess.board[y] = [];
+                for (let x = 0; x < 8; x++) {
+                    chess.board[y][x] = setup[y * 8 + x];
+                }
+            }
+            drawChess();
+        }
+
+        function drawChess() {
+            const b = document.getElementById('chessBoard');
+            b.innerHTML = '';
+            for (let y = 0; y < 8; y++) {
+                for (let x = 0; x < 8; x++) {
+                    const c = document.createElement('div');
+                    c.className = 'chess-cell ' + ((x + y) % 2 === 0 ? 'light' : 'dark');
+                    c.textContent = chess.board[y][x];
+                    c.onclick = () => clickChess(x, y);
+                    b.appendChild(c);
+                }
+            }
+        }
+
+        function clickChess(x, y) {
+            const p = chess.board[y][x];
+            if (p) {
+                const isWhite = '♔♕♖♗♘♙'.includes(p);
+                if ((chess.turn === 'white' && isWhite) || (chess.turn === 'black' && !isWhite)) {
+                    chess.board[y][x] = '';
+                    const mx = x + (Math.random() > 0.5 ? 1 : -1);
+                    const my = y + 1;
+                    if (my < 8 && mx >= 0 && mx < 8 && !chess.board[my][mx]) {
+                        chess.board[my][mx] = p;
+                    }
+                    chess.turn = chess.turn === 'white' ? 'black' : 'white';
+                    document.getElementById('chessTurn').textContent = chess.turn === 'white' ? 'Белые' : 'Чёрные';
+                    drawChess();
+                }
+            }
+        }
+
+        // Самолёты
+        let planes = { score: 0, lives: 3, player: {}, bullets: [], enemies: [], timer: null };
+        
+        function initPlanes() {
+            planes.score = 0;
+            planes.lives = 3;
+            planes.player = { x: 300, y: 360 };
+            planes.bullets = [];
+            planes.enemies = [];
+            document.getElementById('planesScore').textContent = '0';
+            document.getElementById('planesLives').textContent = '3';
+            if (planes.timer) clearInterval(planes.timer);
+            planes.timer = setInterval(updatePlanes, 30);
+        }
+
+        function updatePlanes() {
+            const cvs = document.getElementById('planesCanvas');
+            const ctx = cvs.getContext('2d');
+            
+            if (Math.random() < 0.03) {
+                planes.enemies.push({ x: Math.random() * 560 + 20, y: -30, speed: 2 + Math.random() * 2 });
+            }
+            
+            if (Math.random() < 0.1) {
+                planes.bullets.push({ x: planes.player.x, y: planes.player.y, speed: 8 });
+            }
+            
+            ctx.fillStyle = '#1a0033';
+            ctx.fillRect(0, 0, 600, 400);
+            
+            for (let i = planes.bullets.length - 1; i >= 0; i--) {
+                const b = planes.bullets[i];
+                b.y -= b.speed;
+                if (b.y < -10) { planes.bullets.splice(i, 1); continue; }
+                
+                for (let j = planes.enemies.length - 1; j >= 0; j--) {
+                    const e = planes.enemies[j];
+                    if (Math.abs(b.x - e.x) < 20 && Math.abs(b.y - e.y) < 15) {
+                        planes.enemies.splice(j, 1);
+                        planes.bullets.splice(i, 1);
+                        planes.score += 10;
+                        document.getElementById('planesScore').textContent = planes.score;
+                        break;
+                    }
+                }
+            }
+            
+            for (let i = planes.enemies.length - 1; i >= 0; i--) {
+                const e = planes.enemies[i];
+                e.y += e.speed;
+                if (e.y > 400) { planes.enemies.splice(i, 1); continue; }
+                
+                if (Math.abs(e.x - planes.player.x) < 25 && Math.abs(e.y - planes.player.y) < 20) {
+                    planes.enemies.splice(i, 1);
+                    planes.lives--;
+                    document.getElementById('planesLives').textContent = planes.lives;
+                    if (planes.lives <= 0) {
+                        clearInterval(planes.timer);
+                        alert('Игра окончена! Счёт: ' + planes.score);
+                        initPlanes();
+                        return;
+                    }
+                }
+            }
+            
+            ctx.fillStyle = '#7b4db3';
+            ctx.font = '30px Arial';
+            ctx.fillText('✈️', planes.player.x - 15, planes.player.y + 10);
+            
+            ctx.fillStyle = '#ef5350';
+            planes.enemies.forEach(e => {
+                ctx.fillText('✈️', e.x - 15, e.y + 10);
+            });
+            
+            ctx.fillStyle = '#ffd700';
+            planes.bullets.forEach(b => {
+                ctx.fillRect(b.x - 2, b.y, 4, 10);
+            });
+        }
+
+        // Корабли
+        let ships = { score: 0, player: {}, bullets: [], enemies: [], timer: null };
+        
+        function initShips() {
+            ships.score = 0;
+            ships.player = { x: 300, y: 360 };
+            ships.bullets = [];
+            ships.enemies = [];
+            document.getElementById('shipsScore').textContent = '0';
+            if (ships.timer) clearInterval(ships.timer);
+            ships.timer = setInterval(updateShips, 30);
+        }
+
+        function updateShips() {
+            const cvs = document.getElementById('shipsCanvas');
+            const ctx = cvs.getContext('2d');
+            
+            if (Math.random() < 0.02) {
+                ships.enemies.push({ x: Math.random() * 560 + 20, y: -40, speed: 1 + Math.random() * 2, hp: 3 });
+            }
+            
+            if (Math.random() < 0.08) {
+                ships.bullets.push({ x: ships.player.x, y: ships.player.y, speed: 6 });
+            }
+            
+            ctx.fillStyle = '#1a0033';
+            ctx.fillRect(0, 0, 600, 400);
+            
+            ctx.fillStyle = '#4a1a7a';
+            ctx.fillRect(0, 380, 600, 20);
+            
+            for (let i = ships.bullets.length - 1; i >= 0; i--) {
+                const b = ships.bullets[i];
+                b.y -= b.speed;
+                if (b.y < -10) { ships.bullets.splice(i, 1); continue; }
+                
+                for (let j = ships.enemies.length - 1; j >= 0; j--) {
+                    const e = ships.enemies[j];
+                    if (Math.abs(b.x - e.x) < 25 && Math.abs(b.y - e.y) < 20) {
+                        e.hp--;
+                        ships.bullets.splice(i, 1);
+                        if (e.hp <= 0) {
+                            ships.enemies.splice(j, 1);
+                            ships.score += 20;
+                            document.getElementById('shipsScore').textContent = ships.score;
+                        }
+                        break;
+                    }
+                }
+            }
+            
+            for (let i = ships.enemies.length - 1; i >= 0; i--) {
+                const e = ships.enemies[i];
+                e.y += e.speed;
+                if (e.y > 380) { ships.enemies.splice(i, 1); }
+            }
+            
+            ctx.fillStyle = '#7b4db3';
+            ctx.font = '30px Arial';
+            ctx.fillText('🚢', ships.player.x - 15, ships.player.y + 10);
+            
+            ctx.fillStyle = '#2e7d32';
+            ships.enemies.forEach(e => {
+                ctx.fillText('🚤', e.x - 15, e.y + 10);
+            });
+            
+            ctx.fillStyle = '#ffd700';
+            ships.bullets.forEach(b => {
+                ctx.fillRect(b.x - 2, b.y, 4, 10);
+            });
+        }
+
+        document.addEventListener('keydown', e => {
+            if (document.getElementById('planes').classList.contains('active')) {
+                if (e.key === 'ArrowLeft' && planes.player.x > 20) planes.player.x -= 15;
+                if (e.key === 'ArrowRight' && planes.player.x < 580) planes.player.x += 15;
+            }
+            if (document.getElementById('ships').classList.contains('active')) {
+                if (e.key === 'ArrowLeft' && ships.player.x > 20) ships.player.x -= 15;
+                if (e.key === 'ArrowRight' && ships.player.x < 580) ships.player.x += 15;
+            }
+            if (document.getElementById('room').classList.contains('active')) {
+                if (e.key === 'ArrowUp' && roomPlayer.y > 10) roomPlayer.y -= 15;
+                if (e.key === 'ArrowDown' && roomPlayer.y < 290) roomPlayer.y += 15;
+                if (e.key === 'ArrowLeft' && roomPlayer.x > 10) roomPlayer.x -= 15;
+                if (e.key === 'ArrowRight' && roomPlayer.x < 440) roomPlayer.x += 15;
+                drawRoom();
+            }
+        });
+
+        let roomPlayer = { x: 230, y: 150 };
+        const roomMessages = [];
+
+        function initRoom() {
+            roomPlayer = { x: 230, y: 150 };
+            renderRoomMessages();
+            drawRoom();
+        }
+
+        function drawRoom() {
+            const el = document.getElementById('roomPlayer');
+            el.style.left = roomPlayer.x + 'px';
+            el.style.top = roomPlayer.y + 'px';
+        }
+
+        function sendMsg(text) {
+            roomMessages.push({ text, me: true });
+            renderRoomMessages();
+        }
+
+        function renderRoomMessages() {
+            const div = document.getElementById('roomMessages');
+            div.innerHTML = roomMessages.map(m => 
+                `<div class="room-message ${m.me ? 'me' : ''}">${m.text}</div>`
+            ).join('');
+            div.scrollTop = div.scrollHeight;
+        }
+
+let currentServer = null;
+        let myPlayer = { x: 280, y: 210, color: '#FF6B00', shape: 'circle', hat: '', clothes: '' };
+
+        function initRooms() {
+            myPlayer = { x: 280, y: 210, color: '#FF6B00', shape: 'circle', hat: '', clothes: '' };
+            document.getElementById('roomsMessages').innerHTML = '';
+            renderPlayers();
+            updateColorButtons();
+            updateShapeButtons();
+            updateHatButtons();
+            updateClothesButtons();
+        }
+
+        function setPlayerColor(color) {
+            myPlayer.color = color;
+            renderPlayers();
+            updateColorButtons();
+        }
+
+        function setPlayerShape(shape) {
+            myPlayer.shape = shape;
+            renderPlayers();
+            updateShapeButtons();
+        }
+
+        function setPlayerHat(hat) {
+            myPlayer.hat = hat;
+            renderPlayers();
+            updateHatButtons();
+        }
+
+        function setClothes(type) {
+            myPlayer.clothes = type;
+            renderPlayers();
+            updateClothesButtons();
+        }
+
+        function updateClothesButtons() {
+            document.querySelectorAll('.clothes-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.textContent === myPlayer.clothes) btn.classList.add('active');
+            });
+        }
+
+        function updateColorButtons() {
+            document.querySelectorAll('.color-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.style.background === myPlayer.color || rgbToHex(btn.style.background) === myPlayer.color.toLowerCase()) {
+                    btn.classList.add('active');
+                }
+            });
+        }
+
+        function updateShapeButtons() {
+            document.querySelectorAll('.shape-btn').forEach(btn => btn.classList.remove('active'));
+            const shapeMap = { circle: 0, square: 1, triangle: 2 };
+            document.querySelectorAll('.shape-btn')[shapeMap[myPlayer.shape]]?.classList.add('active');
+        }
+
+        function updateHatButtons() {
+            document.querySelectorAll('.hat-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.textContent === myPlayer.hat) btn.classList.add('active');
+            });
+        }
+
+        function renderPlayers() {
+            const area = document.getElementById('roomsArea');
+            if (!area) return;
+            area.innerHTML = '';
+            const me = document.createElement('div');
+            me.className = 'rooms-player';
+            me.style.left = myPlayer.x + 'px';
+            me.style.top = myPlayer.y + 'px';
+            me.style.background = myPlayer.color;
+            me.style.width = '30px';
+            me.style.height = '30px';
+            me.style.boxShadow = '0 0 10px ' + myPlayer.color;
+            if (myPlayer.shape === 'circle') me.style.borderRadius = '50%';
+            else if (myPlayer.shape === 'square') me.style.borderRadius = '4px';
+            else if (myPlayer.shape === 'triangle') {
+                me.style.width = '0'; me.style.height = '0';
+                me.style.borderLeft = '15px solid transparent';
+                me.style.borderRight = '15px solid transparent';
+                me.style.borderBottom = '30px solid ' + myPlayer.color;
+                me.style.filter = 'drop-shadow(0 0 8px ' + myPlayer.color + ')';
+                me.style.transform = 'translate(-15px, -15px)';
+            }
+            area.appendChild(me);
+            if (myPlayer.hat) {
+                const hat = document.createElement('div');
+                hat.style.position = 'absolute';
+                hat.style.left = (myPlayer.x - 5) + 'px';
+                hat.style.top = (myPlayer.y - 25) + 'px';
+                hat.style.fontSize = '20px';
+                area.appendChild(hat);
+                hat.textContent = myPlayer.hat;
+            }
+            if (myPlayer.clothes) {
+                const clothes = document.createElement('div');
+                clothes.style.position = 'absolute';
+                clothes.style.left = (myPlayer.x - 10) + 'px';
+                clothes.style.top = (myPlayer.y + 15) + 'px';
+                clothes.style.fontSize = '16px';
+                area.appendChild(clothes);
+                clothes.textContent = myPlayer.clothes;
+            }
+        }
+
+        function sendRoomMsg(text) {
+            const div = document.getElementById('roomsMessages');
+            div.innerHTML += `<div class="rooms-message me">${text}</div>`;
+            div.scrollTop = div.scrollHeight;
+        }
+
+        document.addEventListener('keydown', e => {
+            if (document.getElementById('room').style.display !== 'none') {
+                const speed = 15;
+                if (e.key === 'ArrowUp' && myPlayer.y > 10) myPlayer.y -= speed;
+                if (e.key === 'ArrowDown' && myPlayer.y < 400) myPlayer.y += speed;
+                if (e.key === 'ArrowLeft' && myPlayer.x > 10) myPlayer.x -= speed;
+                if (e.key === 'ArrowRight' && myPlayer.x < 550) myPlayer.x += speed;
+                renderPlayers();
+            }
+        });
+
+        initRoom();
+    </script>
+</body>
+</html>

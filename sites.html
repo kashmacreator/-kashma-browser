@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Сайты - Kashma Net</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a0033 0%, #2d1b4e 50%, #4b0082 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        h1 {
+            color: #d4b8e8;
+            margin-bottom: 20px;
+        }
+        .game-tabs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .game-btn {
+            padding: 15px 30px;
+            background: #4b3f8a;
+            border: 1px solid #5a4fa0;
+            border-radius: 8px;
+            color: #d4b8e8;
+            font-size: 18px;
+            cursor: pointer;
+        }
+        .game-btn:hover { background: #5a4fa0; }
+        #wiki { display: none; }
+        #wiki.active { display: block; width: 100%; height: 500px; border: none; }
+        #tube { display: none; }
+        #tube.active { display: block; width: 100%; height: 500px; border: none; }
+        #mail { display: none; }
+        #mail.active { display: block; width: 100%; height: 500px; border: none; }
+        .wiki-placeholder {
+            text-align: center;
+            padding: 50px;
+            color: #7b6aa0;
+        }
+    </style>
+</head>
+<body>
+    <h1>Сайты Kashma Net</h1>
+    
+    <div class="game-tabs">
+        <button class="game-btn" onclick="showGame('wiki')">☭ Wikipedia</button>
+        <button class="game-btn" onclick="showGame('tube')">📺 KashmaTube</button>
+        <button class="game-btn" onclick="showGame('mail')">📧 Kashma Mail</button>
+    </div>
+
+    <div id="wiki" class="active">
+        <iframe src="wikitml.html" style="width: 100%; height: 500px; border: none; border-radius: 8px;"></iframe>
+    </div>
+
+    <div id="tube">
+        <iframe src="kashmaTube.html" style="width: 100%; height: 500px; border: none; border-radius: 8px;"></iframe>
+    </div>
+
+    <div id="mail">
+        <iframe src="kashmaMail.html" style="width: 100%; height: 500px; border: none; border-radius: 8px;"></iframe>
+    </div>
+
+    <script>
+        function showGame(name) {
+            document.getElementById('wiki').classList.remove('active');
+            document.getElementById('tube').classList.remove('active');
+            document.getElementById('mail').classList.remove('active');
+            document.getElementById(name).classList.add('active');
+        }
+    </script>
+</body>
+</html>
